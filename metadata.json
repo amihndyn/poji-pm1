@@ -1,0 +1,6 @@
+{
+  "name": "VoltMetric — Dashboard Telemetri Daya AC",
+  "description": "Dashboard pemantauan energi listrik real-time untuk menerima data langsung dari endpoint http://192.168.4.1/api/live.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
