@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { RefreshCw, Sun, Moon } from 'lucide-react';
+import { RefreshCw, Sun, Moon, Download } from 'lucide-react';
 import { useTelemetry } from './hooks/useTelemetry';
 import { computeSessionStats } from './utils/telemetry';
+import { generateStandaloneLocalHtml } from './utils/standaloneHtml';
 import { PollIntervalMs } from './types/telemetry';
 import { PrimaryMetricsGrid } from './components/PrimaryMetricsGrid';
 import { TelemetryChart } from './components/TelemetryChart';
@@ -281,6 +282,24 @@ export default function App() {
                 className="px-3.5 py-2 text-xs font-medium rounded-md border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors whitespace-nowrap"
               >
                 Coba Lagi
+              </button>
+              <button
+                onClick={() => {
+                  const html = generateStandaloneLocalHtml(endpointUrl);
+                  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'voltmetric-local.html';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  URL.revokeObjectURL(url);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Unduh HTML Lokal</span>
               </button>
               <button
                 onClick={() => openModal('manual')}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Check, Copy, X } from 'lucide-react';
+import { Check, Copy, Download, X } from 'lucide-react';
 import { DEFAULT_ENDPOINT_URL, INITIAL_SEED_PAYLOAD } from '../utils/telemetry';
+import { generateStandaloneLocalHtml } from '../utils/standaloneHtml';
 
 interface EndpointModalProps {
   isOpen: boolean;
@@ -180,20 +181,41 @@ export const EndpointModal: React.FC<EndpointModalProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
-                onClick={onClose}
-                className="px-4 py-2 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                onClick={() => {
+                  const html = generateStandaloneLocalHtml(urlInput || DEFAULT_ENDPOINT_URL);
+                  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'voltmetric-local.html';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  URL.revokeObjectURL(url);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
               >
-                Batal
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Unduh HTML Lokal</span>
               </button>
-              <button
-                type="submit"
-                className="px-4 py-2 text-xs font-medium rounded-md bg-cyan-600 hover:bg-cyan-500 text-white transition-colors"
-              >
-                Simpan &amp; Hubungkan
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-medium rounded-md bg-cyan-600 hover:bg-cyan-500 text-white transition-colors"
+                >
+                  Simpan &amp; Hubungkan
+                </button>
+              </div>
             </div>
           </form>
         ) : (
